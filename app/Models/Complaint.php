@@ -7,6 +7,7 @@ use App\Enums\ComplaintPriority;
 use App\Enums\ComplaintStatus;
 use Database\Factories\ComplaintFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,6 +19,7 @@ use Illuminate\Support\Str;
  * @property int $id
  * @property string $ticket_number
  * @property int $user_id
+ * @property int|null $petugas_id
  * @property ComplaintCategory $category
  * @property string $title
  * @property string $description
@@ -26,11 +28,14 @@ use Illuminate\Support\Str;
  * @property bool $is_anonymous
  * @property ComplaintStatus $status
  * @property ComplaintPriority $priority
+ * @property string|null $catatan_petugas
+ * @property string|null $bukti_selesai
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
 #[Fillable([
     'user_id',
+    'petugas_id',
     'ticket_number',
     'category',
     'title',
@@ -40,6 +45,8 @@ use Illuminate\Support\Str;
     'is_anonymous',
     'status',
     'priority',
+    'catatan_petugas',
+    'bukti_selesai',
 ])]
 class Complaint extends Model
 {
@@ -87,6 +94,27 @@ class Complaint extends Model
     }
 
     /**
+     * Admin penanggung jawab yang menangani pengaduan ini.
+     *
+     * @return BelongsTo<User, $this>
+     */
+    public function petugas(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'petugas_id');
+    }
+
+    /**
+     * Batasi query pada pengaduan yang ditugaskan ke pengguna tertentu.
+     *
+     * @param  Builder<Complaint>  $query
+     * @return Builder<Complaint>
+     */
+    public function scopeAssignedTo(Builder $query, User $user): Builder
+    {
+        return $query->where('petugas_id', $user->id);
+    }
+
+    /**
      * @return HasMany<ComplaintAttachment, $this>
      */
     public function attachments(): HasMany
@@ -115,5 +143,10 @@ class Complaint extends Model
     public function isOwnedBy(User $user): bool
     {
         return $this->user_id === $user->id;
+    }
+
+    public function isAssignedTo(User $user): bool
+    {
+        return $this->petugas_id !== null && $this->petugas_id === $user->id;
     }
 }

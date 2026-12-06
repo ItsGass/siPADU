@@ -5,6 +5,7 @@ namespace App\Livewire\Admin\Complaints;
 use App\Enums\ComplaintCategory;
 use App\Enums\ComplaintStatus;
 use App\Models\Complaint;
+use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Livewire\Attributes\Layout;
 use Livewire\Attributes\Title;
@@ -27,6 +28,9 @@ class Index extends Component
     #[Url]
     public string $category = '';
 
+    #[Url]
+    public string $petugas = '';
+
     public function updatedSearch(): void
     {
         $this->resetPage();
@@ -42,16 +46,21 @@ class Index extends Component
         $this->resetPage();
     }
 
+    public function updatedPetugas(): void
+    {
+        $this->resetPage();
+    }
+
     public function resetFilters(): void
     {
-        $this->reset('search', 'status', 'category');
+        $this->reset('search', 'status', 'category', 'petugas');
         $this->resetPage();
     }
 
     public function render(): View
     {
         $complaints = Complaint::query()
-            ->with('user')
+            ->with(['user', 'petugas'])
             ->withCount('attachments')
             ->when($this->search !== '', function ($query): void {
                 $term = '%'.$this->search.'%';
@@ -64,6 +73,11 @@ class Index extends Component
             })
             ->when($this->status !== '', fn ($query) => $query->where('status', $this->status))
             ->when($this->category !== '', fn ($query) => $query->where('category', $this->category))
+            ->when($this->petugas === 'belum', fn ($query) => $query->whereNull('petugas_id'))
+            ->when(
+                $this->petugas !== '' && $this->petugas !== 'belum',
+                fn ($query) => $query->where('petugas_id', $this->petugas),
+            )
             ->latest()
             ->paginate(12);
 
@@ -71,6 +85,10 @@ class Index extends Component
             'complaints' => $complaints,
             'statuses' => ComplaintStatus::options(),
             'categories' => ComplaintCategory::options(),
+            'petugasOptions' => User::query()
+                ->whereIn('role', User::internalRoles())
+                ->orderBy('name')
+                ->get(['id', 'name', 'bidang']),
         ]);
     }
 }

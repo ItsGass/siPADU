@@ -140,7 +140,7 @@ test('a student cannot access the admin area', function () {
     $this->get(route('admin.suggestions.index'))->assertForbidden();
 });
 
-test('an admin can update complaint status and add a response', function () {
+test('an admin can verify a complaint and add a response', function () {
     $admin = sipaduUser(['role' => User::ROLE_ADMIN]);
     $student = sipaduUser();
 
@@ -152,22 +152,22 @@ test('an admin can update complaint status and add a response', function () {
     $this->actingAs($admin);
 
     Livewire::test(AdminComplaintShow::class, ['complaint' => $complaint])
-        ->set('status', 'diproses')
+        ->set('status', ComplaintStatus::Diverifikasi->value)
         ->set('priority', 'tinggi')
-        ->set('message', 'Laporan sedang ditindaklanjuti oleh unit sarana dan prasarana.')
+        ->set('message', 'Laporan telah diverifikasi dan akan didisposisikan ke unit terkait.')
         ->call('update')
         ->assertHasNoErrors();
 
     $complaint->refresh();
 
-    expect($complaint->status)->toBe(ComplaintStatus::Diproses)
+    expect($complaint->status)->toBe(ComplaintStatus::Diverifikasi)
         ->and($complaint->priority->value)->toBe('tinggi');
 
     $this->assertDatabaseHas('complaint_updates', [
         'complaint_id' => $complaint->id,
         'user_id' => $admin->id,
-        'status' => 'diproses',
-        'message' => 'Laporan sedang ditindaklanjuti oleh unit sarana dan prasarana.',
+        'status' => ComplaintStatus::Diverifikasi->value,
+        'message' => 'Laporan telah diverifikasi dan akan didisposisikan ke unit terkait.',
     ]);
 });
 

@@ -18,11 +18,12 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-5">
+    <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-6">
         @foreach ([
             ['label' => 'Total Pengaduan', 'value' => $stats['total'], 'icon' => 'clipboard-document-list', 'tone' => 'bg-navy-50 text-navy-700'],
             ['label' => 'Baru', 'value' => $stats['baru'], 'icon' => 'inbox-arrow-down', 'tone' => 'bg-blue-50 text-blue-600'],
             ['label' => 'Diproses', 'value' => $stats['diproses'], 'icon' => 'arrow-path', 'tone' => 'bg-amber-50 text-amber-600'],
+            ['label' => 'Menunggu Validasi', 'value' => $stats['menunggu_validasi'], 'icon' => 'clock', 'tone' => 'bg-violet-50 text-violet-600'],
             ['label' => 'Selesai', 'value' => $stats['selesai'], 'icon' => 'check-circle', 'tone' => 'bg-green-50 text-green-600'],
             ['label' => 'Saran Belum Ditinjau', 'value' => $stats['saran_baru'], 'icon' => 'chat-bubble-left-right', 'tone' => 'bg-gold-50 text-gold-700'],
         ] as $card)
@@ -69,6 +70,9 @@
                                         <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-navy-400">
                                             <span class="font-mono">{{ $complaint->ticket_number }}</span>
                                             <span>{{ $complaint->is_anonymous ? 'Anonim' : $complaint->user->name }}</span>
+                                            @if ($complaint->petugas)
+                                                <span class="inline-flex items-center gap-1"><flux:icon.user-circle class="size-3" /> {{ $complaint->petugas->name }}</span>
+                                            @endif
                                             <span>{{ $complaint->created_at->translatedFormat('d M Y') }}</span>
                                         </div>
                                     </div>
@@ -96,6 +100,7 @@
                                 'baru' => 'bg-blue-500',
                                 'diverifikasi' => 'bg-sky-500',
                                 'diproses' => 'bg-amber-500',
+                                'menunggu_validasi' => 'bg-violet-500',
                                 'selesai' => 'bg-green-500',
                                 'ditolak' => 'bg-red-500',
                                 default => 'bg-navy-500',
@@ -143,6 +148,30 @@
                 @endif
             </div>
 
+            <div class="rounded-2xl border border-navy-100 bg-white p-5 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <h2 class="text-sm font-semibold text-navy-950">Aktivitas Pengguna</h2>
+                    <flux:button :href="route('admin.logs.index')" variant="ghost" size="sm" icon:trailing="arrow-right">Semua</flux:button>
+                </div>
+
+                @if ($recentLogs->isEmpty())
+                    <p class="mt-4 text-xs text-navy-400">Belum ada aktivitas pengguna.</p>
+                @else
+                    <ul class="mt-4 space-y-3">
+                        @foreach ($recentLogs as $log)
+                            <li class="rounded-xl border border-navy-100 p-3.5">
+                                <div class="flex items-center gap-2">
+                                    <flux:badge :color="$log->actionColor()" size="sm">{{ $log->actionLabel() }}</flux:badge>
+                                    <span class="ml-auto text-[10px] text-navy-400">{{ $log->created_at->diffForHumans() }}</span>
+                                </div>
+                                <p class="mt-2 text-xs leading-5 text-navy-600">{{ $log->description }}</p>
+                                <p class="mt-1 text-[10px] text-navy-400">{{ $log->actor_name }}</p>
+                            </li>
+                        @endforeach
+                    </ul>
+                @endif
+            </div>
+
             <div class="rounded-2xl bg-navy-900 p-5 text-white">
                 <h2 class="flex items-center gap-2 text-sm font-semibold">
                     <flux:icon.clipboard-document-check class="size-4 text-gold-400" />
@@ -162,6 +191,9 @@
                     </a>
                     <a href="{{ route('admin.suggestions.index') }}" wire:navigate class="flex items-center justify-between rounded-lg px-3 py-2 text-navy-600 hover:bg-navy-50">
                         Kelola saran &amp; kritik <flux:icon.chevron-right class="size-4 text-navy-300" />
+                    </a>
+                    <a href="{{ route('admin.logs.index') }}" wire:navigate class="flex items-center justify-between rounded-lg px-3 py-2 text-navy-600 hover:bg-navy-50">
+                        Log aktivitas pengguna <flux:icon.chevron-right class="size-4 text-navy-300" />
                     </a>
                     <a href="{{ route('home') }}" class="flex items-center justify-between rounded-lg px-3 py-2 text-navy-600 hover:bg-navy-50">
                         Lihat situs publik <flux:icon.chevron-right class="size-4 text-navy-300" />

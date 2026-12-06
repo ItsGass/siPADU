@@ -32,6 +32,6 @@ test('new users can register', function () {
         'name' => 'John Doe',
         'nim' => '2210119999',
         'program_studi' => 'Teknik Informatika',
-        'role' => 'mahasiswa',
+        'role' => 'user',
     ]);
 });

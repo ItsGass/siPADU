@@ -4,7 +4,13 @@
 
 ![Tests](https://github.com/ItsGass/siPADU/actions/workflows/tests.yml/badge.svg)
 
-SIPADU adalah website untuk menyampaikan pengaduan, saran, dan kritik mahasiswa. Mahasiswa dapat mengirim laporan, mengunggah bukti pendukung, dan memantau status penanganan. Admin kampus dapat memverifikasi laporan, memperbarui status, dan memberikan tanggapan.
+SIPADU adalah website untuk menyampaikan pengaduan, saran, dan kritik mahasiswa. Mahasiswa (pelapor) dapat mengirim laporan, mengunggah bukti pendukung, dan memantau status penanganan. Proses penanganan melibatkan tiga tingkat peran:
+
+- **Super Admin / Penanggung Jawab** — memvalidasi (ACC) hasil kerja admin atau mengembalikannya untuk revisi, mengelola akun pengguna, memantau log aktivitas admin dan pelapor, serta mengekspor rekapitulasi PDF.
+- **Admin Kampus** — memverifikasi/menolak laporan, menangani pengaduan, menulis progres, dan mengunggah bukti penyelesaian untuk diajukan ke superadmin.
+- **Mahasiswa / Pelapor** — mengirim pengaduan, saran, dan kritik, serta memantau status penanganan.
+
+Setiap peran memiliki dashboard dan akses terpisah. Akun admin dan pelapor dibuat oleh superadmin melalui menu **Manajemen Pengguna**.
 
 ![Halaman utama SIPADU](docs/screenshots/home.png)
 
@@ -40,7 +46,7 @@ cd siPADU
 - membuat database `sipadu`,
 - membuat tabel dan mengisi data contoh.
 
-> **Penting:** `setup.bat` akan mengosongkan database `sipadu` dan mengisi ulang data demo. Jalankan sekali saat pertama kali. Jangan jalankan lagi setelah ada data asli.
+> **Penting:** `setup.bat` akan mengosongkan database `sipadu` dan membuat ulang akun superadmin awal. Jalankan sekali saat pertama kali. Jangan jalankan lagi setelah ada data asli.
 
 ### 4. Jalankan aplikasi
 
@@ -58,24 +64,19 @@ Jangan tutup jendela terminal selama memakai aplikasi. Tekan `Ctrl+C` atau tutup
 
 ---
 
-## Akun Demo
+## Akun Awal
 
-| Peran | Email | Password |
-| --- | --- | --- |
-| Admin | `admin@unpam.ac.id` | `password` |
-| Mahasiswa | `mahasiswa@unpam.ac.id` | `password` |
+Seeder hanya membuat **satu akun superadmin**. Akun admin dan mahasiswa dibuat melalui menu **Manajemen Pengguna** di panel superadmin.
 
-Akun mahasiswa lain yang juga tersedia:
+| Peran | Email | Password | Dashboard |
+| --- | --- | --- | --- |
+| Super Admin / Penanggung Jawab | `penanggungjawab@unpam.ac.id` | `password` | `/superadmin/dashboard` |
 
-- `ahmad@unpam.ac.id`
-- `siti@unpam.ac.id`
-- `budi@unpam.ac.id`
-
-Semua akun demo memakai password `password`.
+Setelah login, setiap peran otomatis diarahkan ke dashboard-nya masing-masing. Superadmin juga dapat membuka panel admin untuk membantu penanganan.
 
 ![Halaman login SIPADU](docs/screenshots/login.png)
 
-> Ganti password demo sebelum aplikasi dipakai untuk data sungguhan.
+> Ganti password akun superadmin sebelum aplikasi dipakai untuk data sungguhan.
 
 ---
 
@@ -114,7 +115,7 @@ Semua akun demo memakai password `password`.
 ### B. Memantau pengaduan
 
 - Buka menu **Pengaduan Saya** untuk melihat semua laporan.
-- Klik salah satu laporan untuk melihat status dan riwayat tanggapan admin.
+- Klik salah satu laporan untuk melihat status dan riwayat penanganan (tanggapan admin dan superadmin).
 - Buka **Cek Status** kalau ingin mengecek tanpa login.
 
 ### C. Cek status tanpa login
@@ -135,42 +136,71 @@ Semua akun demo memakai password `password`.
 5. Aktifkan opsi anonim jika perlu.
 6. Kirim.
 
-### E. Mengelola pengaduan (admin)
+### E. Memverifikasi & menangani pengaduan (admin)
 
-1. Login memakai akun admin:
-   - email: `admin@unpam.ac.id`
-   - password: `password`
+1. Login memakai akun admin yang dibuat oleh superadmin.
 2. Setelah login, admin diarahkan ke **/admin**.
 3. Buka **Kelola Pengaduan** untuk:
    - mencari pengaduan,
-   - memfilter berdasarkan status atau kategori,
+   - memfilter berdasarkan status, kategori, atau admin penanggung jawab,
    - membuka detail laporan,
-   - mengubah status dan prioritas,
+   - mengubah status verifikasi (`baru`, `diverifikasi`, `ditolak`) dan prioritas,
    - menulis tanggapan resmi.
-4. Buka **Saran & Kritik** untuk meninjau saran/kritik mahasiswa.
-5. Gunakan **Lihat situs publik** untuk kembali ke halaman utama.
+4. Setelah laporan diverifikasi, admin menanganinya langsung melalui panel **Penanganan Pengaduan**: tulis **Catatan pengerjaan**, klik **Simpan Progres**, lalu unggah **Bukti penyelesaian** dan klik **Ajukan Validasi**.
+5. Status berubah menjadi `menunggu_validasi` dan menunggu persetujuan superadmin.
+6. Admin juga dapat membuka **Log Aktivitas Pengguna** untuk memantau aktivitas pelapor dan mengekspor rekapitulasi PDF.
+7. Buka **Saran & Kritik** untuk meninjau saran/kritik mahasiswa.
 
 ![Dashboard admin](docs/screenshots/admin-dashboard.png)
+
+> Admin **tidak** dapat langsung menandai pengaduan sebagai `selesai`. Penyelesaian wajib divalidasi oleh superadmin.
+
+### F. Memvalidasi penyelesaian (superadmin)
+
+1. Login memakai akun `penanggungjawab@unpam.ac.id`.
+2. Dashboard superadmin menampilkan **Antrean Validasi**, rekap per bidang, kinerja admin, serta log aktivitas admin dan pelapor.
+3. Buka salah satu pengaduan berstatus `menunggu_validasi`.
+4. Periksa catatan dan bukti penyelesaian admin.
+5. Klik **ACC & Tandai Selesai** untuk menyelesaikan, atau **Kembalikan ke Admin** dengan catatan revisi (minimal 10 karakter) sehingga status kembali ke `diproses`.
+6. Buka **Rekap & Validasi** untuk memfilter berdasarkan status, bidang, admin, dan periode, lalu klik **Export PDF** untuk mengunduh laporan.
+
+### G. Mengelola pengguna & log aktivitas (superadmin)
+
+1. Buka **Manajemen Pengguna** untuk membuat, mengubah, atau menghapus akun superadmin, admin, dan mahasiswa.
+2. Saat membuat akun, pilih role yang sesuai. Akun admin wajib memiliki bidang/unit; akun mahasiswa wajib memiliki NIM dan program studi.
+3. Sistem mencegah penghapusan akun sendiri dan menghapus superadmin terakhir.
+4. Buka **Log Aktivitas** untuk melihat aktivitas login, pembuatan pengaduan, saran/kritik, perubahan status, validasi, dan pengelolaan akun.
+
+> Menghapus akun mahasiswa juga akan menghapus seluruh pengaduan miliknya. Pastikan data sudah diekspor sebelum menghapus.
 
 ---
 
 ## Alur Status Pengaduan
 
-| Status | Arti |
-| --- | --- |
-| `baru` | Pengaduan baru masuk dan belum diperiksa. |
-| `diverifikasi` | Pengaduan sudah diperiksa dan dianggap valid. |
-| `diproses` | Pengaduan sedang ditangani oleh unit terkait. |
-| `selesai` | Pengaduan sudah diselesaikan. |
-| `ditolak` | Pengaduan ditolak atau tidak dapat ditindaklanjuti. |
+| Status | Arti | Penanggung |
+| --- | --- | --- |
+| `baru` | Pengaduan baru masuk dan belum diperiksa. | Admin |
+| `diverifikasi` | Pengaduan sudah diperiksa dan dianggap valid. | Admin |
+| `diproses` | Pengaduan sedang ditangani oleh admin kampus. | Admin |
+| `menunggu_validasi` | Admin menyatakan selesai dan menunggu persetujuan superadmin. | Superadmin |
+| `selesai` | Penyelesaian telah divalidasi superadmin. | — |
+| `ditolak` | Pengaduan ditolak atau tidak dapat ditindaklanjuti. | — |
 
 Alur normal:
 
 ```text
-baru -> diverifikasi -> diproses -> selesai
+baru -> diverifikasi -> diproses
+     -> (admin ajukan validasi) -> menunggu_validasi
+     -> (superadmin ACC) -> selesai
 ```
 
-Pengaduan juga dapat berakhir di `ditolak` setelah diverifikasi.
+Jika hasil kerja belum sesuai, superadmin dapat mengembalikan laporan:
+
+```text
+menunggu_validasi -> (superadmin kembalikan + catatan revisi) -> diproses
+```
+
+Pengaduan juga dapat berakhir di `ditolak` setelah diverifikasi oleh admin.
 
 ---
 
@@ -430,6 +460,18 @@ Jalankan test:
 php artisan test
 ```
 
+> **Catatan:** `phpunit.xml` menyetel `DB_PASSWORD=""`. Jika MySQL Anda memakai password, jalankan test dengan override, misalnya:
+>
+> ```bash
+> DB_PASSWORD=password_mysql_anda php artisan test
+> ```
+>
+> Di PowerShell:
+>
+> ```powershell
+> $env:DB_PASSWORD="password_mysql_anda"; php artisan test
+> ```
+
 Atau jalankan semua pemeriksaan:
 
 ```bash
@@ -452,10 +494,12 @@ Workflow `.github/workflows/tests.yml` otomatis:
 
 | Lokasi | Isi |
 | --- | --- |
-| `app/` | Logika aplikasi, model, dan Livewire component. |
+| `app/` | Logika aplikasi, model, dan Livewire component (termasuk `SuperAdmin/` dan `Admin/`). |
 | `resources/views/` | Tampilan halaman dan komponen Blade. |
-| `routes/web.php` | Daftar route halaman publik, mahasiswa, dan admin. |
-| `database/seeders/DatabaseSeeder.php` | Data contoh dan akun demo. |
+| `routes/web.php` | Daftar route publik serta area pelapor, admin, dan superadmin. |
+| `app/Http/Middleware/EnsureUserHasRole.php` | Middleware isolasi akses berbasis role. |
+| `app/Services/ActivityLogger.php` | Pencatatan log aktivitas pengguna. |
+| `database/seeders/DatabaseSeeder.php` | Membuat satu akun superadmin awal. |
 | `public/build/` | Hasil build CSS/JS yang sudah disertakan. |
 | `storage/app/private/` | Bukti pengaduan yang disimpan privat. |
 | `setup.bat` | Setup otomatis untuk Windows. |
@@ -467,8 +511,11 @@ Workflow `.github/workflows/tests.yml` otomatis:
 ## Keamanan
 
 - File `.env` tidak ikut di-commit. Jangan pernah membagikan isi `.env`.
-- Bukti pengaduan disimpan di `storage/app/private` dan hanya bisa diakses pemilik laporan atau admin.
-- Ganti password akun demo sebelum dipakai untuk data sungguhan.
+- Bukti pengaduan disimpan di `storage/app/private` dan hanya bisa diakses pemilik laporan, admin, atau superadmin.
+- Bukti penyelesaian dari admin juga disimpan privat dan diakses lewat controller ber-otorisasi.
+- Akses antar peran dipisahkan dengan middleware `role`; pengguna tidak dapat membuka halaman peran lain.
+- Setiap login dan perubahan data penting dicatat pada tabel `activity_logs`.
+- Ganti password akun superadmin sebelum dipakai untuk data sungguhan.
 - Untuk penggunaan produksi:
   - set `APP_ENV=production`,
   - set `APP_DEBUG=false`,
@@ -486,6 +533,7 @@ Workflow `.github/workflows/tests.yml` otomatis:
 - Tailwind CSS 4 + Vite
 - MySQL 8
 - Pest
+- barryvdh/laravel-dompdf (export PDF)
 
 ---
 

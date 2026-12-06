@@ -2,7 +2,9 @@
 
 namespace App\Livewire;
 
+use App\Models\ActivityLog;
 use App\Models\ContactMessage;
+use App\Services\ActivityLogger;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Livewire\Component;
@@ -56,7 +58,15 @@ class ContactForm extends Component
 
         $validated = $this->validate();
 
-        ContactMessage::create($validated);
+        $contactMessage = ContactMessage::create($validated);
+
+        ActivityLogger::log(
+            action: ActivityLog::ACTION_CONTACT_CREATED,
+            description: 'Pesan kontak dari '.$contactMessage->name.' ('.$contactMessage->email.') dengan subjek "'.$contactMessage->subject.'".',
+            subject: $contactMessage,
+            actorRole: 'system',
+            actorName: $contactMessage->name,
+        );
 
         $this->reset('name', 'email', 'subject', 'message');
 

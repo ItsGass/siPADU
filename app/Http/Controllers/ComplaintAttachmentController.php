@@ -20,7 +20,11 @@ class ComplaintAttachmentController extends Controller
         $user = $request->user();
 
         abort_unless(
-            $user !== null && ($user->isAdmin() || $complaint->isOwnedBy($user)),
+            $user !== null && (
+                $user->isAdmin()
+                || $complaint->isOwnedBy($user)
+                || $complaint->isAssignedTo($user)
+            ),
             403,
         );
 

@@ -14,8 +14,11 @@ class Dashboard extends Component
 {
     public function mount(): void
     {
-        if (auth()->user()->isAdmin()) {
-            $this->redirectRoute('admin.dashboard', navigate: true);
+        $user = auth()->user();
+        $dashboardRoute = $user->dashboardRouteName();
+
+        if ($dashboardRoute !== 'pelapor.dashboard') {
+            $this->redirectRoute($dashboardRoute, navigate: true);
         }
     }
 

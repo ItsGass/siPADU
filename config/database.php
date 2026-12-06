@@ -2,6 +2,16 @@
 
 use Illuminate\Support\Str;
 
+/*
+| PHP 8.4+ memindahkan konstanta atribut SSL CA dari PDO ke Pdo\Mysql,
+| dan PHP 8.5 menandai PDO::MYSQL_ATTR_SSL_CA sebagai deprecated.
+| Pilih nama konstanta yang tersedia agar tetap kompatibel dengan
+| PHP 8.3 (CI) maupun PHP 8.5 (lokal) tanpa memicu deprecation.
+*/
+$mysqlSslCaConstant = defined('Pdo\Mysql::ATTR_SSL_CA')
+    ? 'Pdo\Mysql::ATTR_SSL_CA'
+    : 'PDO::MYSQL_ATTR_SSL_CA';
+
 return [
 
     /*
@@ -59,7 +69,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                (int) constant($mysqlSslCaConstant) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 
@@ -79,7 +89,7 @@ return [
             'strict' => true,
             'engine' => null,
             'options' => extension_loaded('pdo_mysql') ? array_filter([
-                PDO::MYSQL_ATTR_SSL_CA => env('MYSQL_ATTR_SSL_CA'),
+                (int) constant($mysqlSslCaConstant) => env('MYSQL_ATTR_SSL_CA'),
             ]) : [],
         ],
 

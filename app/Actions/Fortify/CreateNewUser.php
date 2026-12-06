@@ -36,7 +36,7 @@ class CreateNewUser implements CreatesNewUsers
             'no_hp' => $input['no_hp'] ?? null,
             'email' => $input['email'],
             'password' => $input['password'],
-            'role' => User::ROLE_MAHASISWA,
+            'role' => User::ROLE_USER,
             'email_verified_at' => now(),
         ]);
     }

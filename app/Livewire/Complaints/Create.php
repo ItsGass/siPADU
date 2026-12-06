@@ -4,7 +4,9 @@ namespace App\Livewire\Complaints;
 
 use App\Enums\ComplaintCategory;
 use App\Enums\ComplaintStatus;
+use App\Models\ActivityLog;
 use App\Models\Complaint;
+use App\Services\ActivityLogger;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Support\Facades\DB;
@@ -116,6 +118,16 @@ class Create extends Component
 
             return $complaint;
         });
+
+        ActivityLogger::log(
+            action: ActivityLog::ACTION_COMPLAINT_CREATED,
+            description: 'Pengaduan '.$complaint->ticket_number.' dibuat oleh pelapor.',
+            subject: $complaint,
+            properties: [
+                'category' => $complaint->category->value,
+                'anonymous' => $complaint->is_anonymous,
+            ],
+        );
 
         Flux::toast(variant: 'success', text: 'Pengaduan berhasil dikirim. Simpan nomor tiket Anda: '.$complaint->ticket_number);
 

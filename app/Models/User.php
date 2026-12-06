@@ -22,6 +22,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property string|null $no_hp
  * @property string $email
  * @property string $role
+ * @property string|null $bidang
  * @property Carbon|null $email_verified_at
  * @property string $password
  * @property string|null $two_factor_secret
@@ -31,16 +32,28 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  */
-#[Fillable(['name', 'nim', 'program_studi', 'no_hp', 'email', 'password', 'role'])]
+#[Fillable(['name', 'nim', 'program_studi', 'no_hp', 'email', 'password', 'role', 'bidang'])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
 class User extends Authenticatable implements MustVerifyEmail
 {
     /** @use HasFactory<UserFactory> */
     use HasFactory, Notifiable, TwoFactorAuthenticatable;
 
+    public const ROLE_SUPERADMIN = 'superadmin';
+
     public const ROLE_ADMIN = 'admin';
 
-    public const ROLE_MAHASISWA = 'mahasiswa';
+    public const ROLE_USER = 'user';
+
+    /**
+     * Daftar role internal yang dapat mengakses panel pengelola.
+     *
+     * @return array<int, string>
+     */
+    public static function internalRoles(): array
+    {
+        return [self::ROLE_SUPERADMIN, self::ROLE_ADMIN];
+    }
 
     /**
      * Get the attributes that should be cast.
@@ -71,19 +84,55 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Suggestion::class);
     }
 
-    public function isAdmin(): bool
+    /**
+     * Pengaduan yang ditangani oleh admin ini.
+     *
+     * @return HasMany<Complaint, $this>
+     */
+    public function assignedComplaints(): HasMany
     {
-        return $this->role === self::ROLE_ADMIN;
+        return $this->hasMany(Complaint::class, 'petugas_id');
     }
 
-    public function isMahasiswa(): bool
+    public function isSuperadmin(): bool
     {
-        return $this->role === self::ROLE_MAHASISWA;
+        return $this->role === self::ROLE_SUPERADMIN;
+    }
+
+    public function isAdmin(): bool
+    {
+        return in_array($this->role, self::internalRoles(), true);
+    }
+
+    public function isUser(): bool
+    {
+        return $this->role === self::ROLE_USER;
+    }
+
+    public function isPelapor(): bool
+    {
+        return $this->isUser();
     }
 
     public function roleLabel(): string
     {
-        return $this->isAdmin() ? 'Admin Kampus' : 'Mahasiswa';
+        return match ($this->role) {
+            self::ROLE_SUPERADMIN => 'Super Admin / Penanggung Jawab',
+            self::ROLE_ADMIN => 'Admin Kampus',
+            default => 'Mahasiswa / Pelapor',
+        };
+    }
+
+    /**
+     * Nama route dashboard utama sesuai role pengguna.
+     */
+    public function dashboardRouteName(): string
+    {
+        return match ($this->role) {
+            self::ROLE_SUPERADMIN => 'superadmin.dashboard',
+            self::ROLE_ADMIN => 'admin.dashboard',
+            default => 'pelapor.dashboard',
+        };
     }
 
     /**

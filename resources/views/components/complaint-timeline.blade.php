@@ -7,6 +7,7 @@
         'baru' => 'bg-blue-50 text-blue-600 ring-blue-100',
         'diverifikasi' => 'bg-sky-50 text-sky-600 ring-sky-100',
         'diproses' => 'bg-amber-50 text-amber-600 ring-amber-100',
+        'menunggu_validasi' => 'bg-violet-50 text-violet-600 ring-violet-100',
         'selesai' => 'bg-green-50 text-green-600 ring-green-100',
         'ditolak' => 'bg-red-50 text-red-600 ring-red-100',
     ];
@@ -28,7 +29,7 @@
                     <p class="text-sm font-semibold text-navy-950">Pengaduan dikirim</p>
                     <span class="text-xs text-navy-400">{{ $complaint->created_at->translatedFormat('d M Y, H.i') }} WIB</span>
                 </div>
-                <p class="mt-1 text-sm leading-6 text-navy-600">Pengaduan tercatat di sistem SIPADU dan menunggu ditinjau oleh admin kampus.</p>
+                <p class="mt-1 text-sm leading-6 text-navy-600">Pengaduan tercatat di sistem SIPADU dan menunggu ditinjau oleh pengelola.</p>
             </div>
         </li>
 
@@ -43,7 +44,7 @@
                 <div class="pt-0.5">
                     <div class="flex flex-wrap items-center gap-2">
                         <p class="text-sm font-semibold text-navy-950">
-                            {{ $entry->user_id ? 'Tanggapan Admin Kampus' : 'Pembaruan Sistem' }}
+                            {{ $entry->user_id ? 'Tanggapan '.($entry->user?->roleLabel() ?? 'Pengelola') : 'Pembaruan Sistem' }}
                         </p>
                         @if ($entry->status)
                             <flux:badge :color="$entry->status->color()" size="sm">{{ $entry->status->label() }}</flux:badge>

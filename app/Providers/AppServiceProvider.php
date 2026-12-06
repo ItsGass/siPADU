@@ -2,10 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\ActivityLog;
+use App\Models\User;
+use App\Services\ActivityLogger;
 use Carbon\CarbonImmutable;
+use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
 
@@ -25,6 +30,27 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         $this->configureDefaults();
+        $this->registerActivityLogging();
+    }
+
+    /**
+     * Catat aktivitas login pengguna ke activity log.
+     */
+    protected function registerActivityLogging(): void
+    {
+        Event::listen(Login::class, function (Login $event): void {
+            $user = $event->user;
+
+            if (! $user instanceof User) {
+                return;
+            }
+
+            ActivityLogger::log(
+                action: ActivityLog::ACTION_LOGIN,
+                description: $user->name.' masuk ke sistem sebagai '.$user->roleLabel().'.',
+                actor: $user,
+            );
+        });
     }
 
     /**

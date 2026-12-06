@@ -3,7 +3,9 @@
 namespace App\Livewire\Suggestions;
 
 use App\Enums\SuggestionType;
+use App\Models\ActivityLog;
 use App\Models\Suggestion;
+use App\Services\ActivityLogger;
 use Flux\Flux;
 use Illuminate\Contracts\View\View;
 use Illuminate\Validation\Rule;
@@ -56,13 +58,19 @@ class Index extends Component
     {
         $validated = $this->validate();
 
-        Suggestion::create([
+        $suggestion = Suggestion::create([
             'user_id' => auth()->id(),
             'type' => $validated['type'],
             'subject' => $validated['subject'],
             'message' => $validated['message'],
             'is_anonymous' => $validated['is_anonymous'],
         ]);
+
+        ActivityLogger::log(
+            action: ActivityLog::ACTION_SUGGESTION_CREATED,
+            description: 'Pelapor mengirim '.$suggestion->type->label().' berjudul "'.$suggestion->subject.'".',
+            subject: $suggestion,
+        );
 
         $this->reset('subject', 'message', 'is_anonymous');
         $this->resetPage();

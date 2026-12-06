@@ -6,7 +6,7 @@
     <body class="min-h-screen bg-[#F7F9FC] text-navy-950 dark:bg-zinc-900">
         <flux:sidebar sticky collapsible="mobile" class="border-e border-navy-100 bg-white dark:border-zinc-700 dark:bg-zinc-900">
             <flux:sidebar.header class="pb-1">
-                <x-app-logo :sidebar="true" href="{{ auth()->user()->isAdmin() ? route('admin.dashboard') : route('dashboard') }}" wire:navigate />
+                <x-app-logo :sidebar="true" href="{{ route(auth()->user()->dashboardRouteName()) }}" wire:navigate />
                 <flux:sidebar.collapse class="lg:hidden" />
             </flux:sidebar.header>
 
@@ -17,7 +17,22 @@
             </div>
 
             <flux:sidebar.nav>
-                @if (auth()->user()->isAdmin())
+                @if (auth()->user()->isSuperadmin())
+                    <flux:sidebar.group heading="Panel Super Admin" class="grid">
+                        <flux:sidebar.item icon="squares-2x2" :href="route('superadmin.dashboard')" :current="request()->routeIs('superadmin.dashboard')" wire:navigate>
+                            Dashboard
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="clipboard-document-check" :href="route('superadmin.complaints.index')" :current="request()->routeIs('superadmin.complaints.*')" wire:navigate>
+                            Rekap &amp; Validasi
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="users" :href="route('superadmin.users.index')" :current="request()->routeIs('superadmin.users.*')" wire:navigate>
+                            Manajemen Pengguna
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="clock" :href="route('superadmin.logs.index')" :current="request()->routeIs('superadmin.logs.*')" wire:navigate>
+                            Log Aktivitas
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+
                     <flux:sidebar.group heading="Panel Admin" class="grid">
                         <flux:sidebar.item icon="squares-2x2" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>
                             Dashboard Admin
@@ -29,9 +44,24 @@
                             Saran &amp; Kritik
                         </flux:sidebar.item>
                     </flux:sidebar.group>
+                @elseif (auth()->user()->isAdmin())
+                    <flux:sidebar.group heading="Panel Admin" class="grid">
+                        <flux:sidebar.item icon="squares-2x2" :href="route('admin.dashboard')" :current="request()->routeIs('admin.dashboard')" wire:navigate>
+                            Dashboard Admin
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="clipboard-document-list" :href="route('admin.complaints.index')" :current="request()->routeIs('admin.complaints.*')" wire:navigate>
+                            Kelola Pengaduan
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="chat-bubble-left-right" :href="route('admin.suggestions.index')" :current="request()->routeIs('admin.suggestions.*')" wire:navigate>
+                            Saran &amp; Kritik
+                        </flux:sidebar.item>
+                        <flux:sidebar.item icon="clock" :href="route('admin.logs.index')" :current="request()->routeIs('admin.logs.*')" wire:navigate>
+                            Log Aktivitas Pengguna
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
                 @else
                     <flux:sidebar.group heading="Menu Mahasiswa" class="grid">
-                        <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard')" wire:navigate>
+                        <flux:sidebar.item icon="home" :href="route('dashboard')" :current="request()->routeIs('dashboard') || request()->routeIs('pelapor.dashboard')" wire:navigate>
                             Dashboard
                         </flux:sidebar.item>
                         <flux:sidebar.item icon="clipboard-document-list" :href="route('complaints.index')" :current="request()->routeIs('complaints.index') || request()->routeIs('complaints.show')" wire:navigate>

@@ -36,4 +36,12 @@ class ComplaintFactory extends Factory
     {
         return $this->state(fn () => ['status' => $status]);
     }
+
+    public function assignedTo(User $petugas): static
+    {
+        return $this->state(fn () => [
+            'petugas_id' => $petugas->id,
+            'status' => ComplaintStatus::Diproses,
+        ]);
+    }
 }
